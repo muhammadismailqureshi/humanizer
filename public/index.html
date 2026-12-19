@@ -1,26 +1,119 @@
 <!doctype html>
 <html lang="en">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Almayas Humanizer</title>
   <style>
-    :root { --bg:#fafafa; --card:#fff; --border:#ddd; --text:#222; --muted:#666; --accent:#2563eb; }
-    * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: var(--text); background: var(--bg); }
-    h1 { margin-bottom: 0.5rem; }
-    .sub { color: var(--muted); margin-top: 0; margin-bottom: 1.5rem; }
-    textarea { width: 100%; min-height: 180px; padding: 0.85rem; font-size: 1rem; border: 1px solid var(--border); border-radius: 8px; resize: vertical; background: var(--card); }
-    .row { display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem; }
-    .count { color: var(--muted); font-size: 0.9rem; }
-    button { padding: 0.65rem 1.3rem; font-size: 1rem; cursor: pointer; border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
-    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
-    .result-wrap { position: relative; margin-top: 1.5rem; }
-    #result { white-space: pre-wrap; padding: 1rem; background: var(--card); border: 1px solid var(--border); border-radius: 8px; min-height: 4rem; }
-    #copy { position: absolute; top: 0.5rem; right: 0.5rem; font-size: 0.85rem; padding: 0.35rem 0.7rem; }
+    :root {
+      --bg: #fafafa;
+      --card: #fff;
+      --border: #ddd;
+      --text: #222;
+      --muted: #666;
+      --accent: #2563eb;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      max-width: 760px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+      color: var(--text);
+      background: var(--bg);
+    }
+
+    h1 {
+      margin-bottom: 0.5rem;
+    }
+
+    .sub {
+      color: var(--muted);
+      margin-top: 0;
+      margin-bottom: 1.5rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 180px;
+      padding: 0.85rem;
+      font-size: 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      resize: vertical;
+      background: var(--card);
+    }
+
+    .row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+
+    .count {
+      color: var(--muted);
+      font-size: 0.9rem;
+    }
+
+    button {
+      padding: 0.65rem 1.3rem;
+      font-size: 1rem;
+      cursor: pointer;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .result-wrap {
+      margin-top: 1.5rem;
+    }
+
+    .result-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      min-height: 2rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .result-bar span {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    #result {
+      white-space: pre-wrap;
+      padding: 1rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-height: 4rem;
+    }
+
+    #copy {
+      font-size: 0.85rem;
+      padding: 0.35rem 0.7rem;
+    }
   </style>
 </head>
+
 <body>
   <h1>AI → Human Text</h1>
   <p class="sub">Paste AI-generated text and get a natural, human-sounding rewrite.</p>
@@ -32,8 +125,11 @@
   </div>
 
   <div class="result-wrap">
+    <div class="result-bar">
+      <span>Result</span>
+      <button id="copy" hidden>Copy</button>
+    </div>
     <div id="result"></div>
-    <button id="copy" hidden>Copy</button>
   </div>
 
   <script>
@@ -87,4 +183,5 @@
     });
   </script>
 </body>
+
 </html>
