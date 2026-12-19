@@ -1,12 +1,19 @@
 {
-  "name": "humanizer",
-  "main": "src/index.js",
-  "compatibility_date": "2026-12-19",
-  "assets": {
-    "directory": "./public",
-    "binding": "ASSETS"
-  },
-  "ai": {
-    "binding": "AI"
-  }
+	"name": "humanizer",
+	"main": "src/index.js",
+	"compatibility_date": "2026-12-19",
+	"assets": {
+		"directory": "./public",
+		"binding": "ASSETS"
+	},
+	"ai": {
+		"binding": "AI"
+	},
+	"kv_namespaces": [
+		{
+			"binding": "RATE_LIMIT",
+			"id": "c6f00cc7beef44f4aa0ecdd54407bc20",
+			"remote": true
+		}
+	]
 }
