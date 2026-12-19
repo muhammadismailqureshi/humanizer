@@ -2,31 +2,62 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Almayas Humanizer</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; }
-    textarea { width: 100%; height: 160px; padding: 0.75rem; font-size: 1rem; }
-    button { margin-top: 0.75rem; padding: 0.6rem 1.2rem; font-size: 1rem; cursor: pointer; }
-    #result { white-space: pre-wrap; margin-top: 1.5rem; padding: 1rem; background: #f5f5f5; border-radius: 6px; min-height: 3rem; }
+    :root { --bg:#fafafa; --card:#fff; --border:#ddd; --text:#222; --muted:#666; --accent:#2563eb; }
+    * { box-sizing: border-box; }
+    body { font-family: system-ui, -apple-system, sans-serif; max-width: 760px; margin: 2rem auto; padding: 0 1rem; color: var(--text); background: var(--bg); }
+    h1 { margin-bottom: 0.5rem; }
+    .sub { color: var(--muted); margin-top: 0; margin-bottom: 1.5rem; }
+    textarea { width: 100%; min-height: 180px; padding: 0.85rem; font-size: 1rem; border: 1px solid var(--border); border-radius: 8px; resize: vertical; background: var(--card); }
+    .row { display: flex; justify-content: space-between; align-items: center; margin-top: 0.5rem; }
+    .count { color: var(--muted); font-size: 0.9rem; }
+    button { padding: 0.65rem 1.3rem; font-size: 1rem; cursor: pointer; border: 1px solid var(--border); border-radius: 8px; background: var(--card); }
+    button.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .result-wrap { position: relative; margin-top: 1.5rem; }
+    #result { white-space: pre-wrap; padding: 1rem; background: var(--card); border: 1px solid var(--border); border-radius: 8px; min-height: 4rem; }
+    #copy { position: absolute; top: 0.5rem; right: 0.5rem; font-size: 0.85rem; padding: 0.35rem 0.7rem; }
   </style>
 </head>
 <body>
   <h1>AI → Human Text</h1>
-  <textarea id="input" placeholder="Paste AI-generated text here…"></textarea>
-  <button id="go">Humanize</button>
-  <div id="result"></div>
+  <p class="sub">Paste AI-generated text and get a natural, human-sounding rewrite.</p>
+
+  <textarea id="input" maxlength="3000" placeholder="Paste AI-generated text here..."></textarea>
+  <div class="row">
+    <span class="count"><span id="chars">0</span> / 3000 characters</span>
+    <button id="go" class="primary">Humanize</button>
+  </div>
+
+  <div class="result-wrap">
+    <div id="result"></div>
+    <button id="copy" hidden>Copy</button>
+  </div>
 
   <script>
-    //hey
-    const go = document.getElementById('go');
     const input = document.getElementById('input');
+    const chars = document.getElementById('chars');
+    const go = document.getElementById('go');
     const result = document.getElementById('result');
+    const copyBtn = document.getElementById('copy');
+
+    input.addEventListener('input', () => {
+      chars.textContent = input.value.length;
+    });
 
     go.addEventListener('click', async () => {
       const text = input.value.trim();
-      if (!text) return;
+      if (text.length < 20) {
+        result.textContent = 'Please enter at least 20 characters.';
+        copyBtn.hidden = true;
+        return;
+      }
       go.disabled = true;
-      result.textContent = 'Humanizing…';
+      go.textContent = 'Humanizing…';
+      result.textContent = '';
+      copyBtn.hidden = true;
 
       try {
         const res = await fetch('/api/humanize', {
@@ -35,11 +66,23 @@
           body: JSON.stringify({ text }),
         });
         const data = await res.json();
-        result.textContent = data.humanized || data.error || 'No output';
+        result.textContent = data.humanized || data.error || 'No output returned.';
+        if (data.humanized) copyBtn.hidden = false;
       } catch (err) {
         result.textContent = 'Request failed: ' + err.message;
       } finally {
         go.disabled = false;
+        go.textContent = 'Humanize';
+      }
+    });
+
+    copyBtn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(result.textContent);
+        copyBtn.textContent = 'Copied!';
+        setTimeout(() => (copyBtn.textContent = 'Copy'), 1500);
+      } catch {
+        copyBtn.textContent = 'Failed';
       }
     });
   </script>
