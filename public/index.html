@@ -131,6 +131,60 @@
     </div>
     <div id="result"></div>
   </div>
+  <section style="margin-top: 3rem;">
+    <h2>How this AI Humanizer works</h2>
+    <p>
+      Paste AI-generated text into the box above and click Humanize. The tool rewrites the passage
+      to sound more natural and conversational while keeping the original facts, meaning, and
+      approximate length. It is useful for turning stiff, repetitive draft prose into text that
+      reads like a person wrote it.
+    </p>
+
+    <h2>Frequently asked questions</h2>
+
+    <h3>What does an AI humanizer actually change?</h3>
+    <p>
+      It adjusts sentence rhythm, replaces overly formal or template-like phrasing, reduces repetitive
+      transition words, and varies sentence length. It does not intentionally add new facts or change
+      the point you are making.
+    </p>
+
+    <h3>Will the rewritten text pass AI detectors?</h3>
+    <p>
+      No tool can guarantee that. AI detectors are inconsistent and produce both false positives and
+      false negatives. Use this tool to improve readability and natural tone—not as a guarantee about
+      any detector score.
+    </p>
+
+    <h3>Is my text stored?</h3>
+    <p>
+      No permanent copy of your text is kept by us. Requests are processed through Cloudflare Workers AI
+      to produce the rewrite. IP-based rate-limit counters expire automatically within minutes to a day.
+      See our <a href="/privacy">Privacy Policy</a> for details.
+    </p>
+
+    <h3>How long can the text be?</h3>
+    <p>
+      The current limit is 3,000 characters per request. Shorter paragraphs give more reliable rewrites
+      than very long multi-topic walls of text.
+    </p>
+
+    <h3>Is it free to use?</h3>
+    <p>
+      Yes. Fair-use rate limits apply per IP address to keep the free service available for everyone.
+      Ads on the site help cover the infrastructure cost.
+    </p>
+  </section>
+
+  <section style="margin-top: 2.5rem;">
+    <h2>Writing guides</h2>
+    <ul>
+      <li><a href="/guides/why-ai-text-sounds-robotic">Why AI text sounds robotic—and how to fix it</a></li>
+      <li><a href="/guides/humanizing-vs-paraphrasing">Humanizing vs. paraphrasing: what each one does</a></li>
+      <li><a href="/guides/natural-writing-checklist">A practical checklist for natural English writing</a></li>
+    </ul>
+    <p><a href="/resources">Browse all resources →</a></p>
+  </section>
 
   <script>
     const input = document.getElementById('input');
@@ -183,8 +237,11 @@
     });
   </script>
   <footer style="margin-top:2.5rem; padding-top:1rem; border-top:1px solid #ddd; font-size:0.9rem; color:#555;">
-    <a href="/about">About</a> · <a href="/privacy">Privacy Policy</a> · <a href="/terms">Terms of Use</a> · <a
-      href="/contact">Contact</a>
+    <a href="/resources">Resources</a> ·
+    <a href="/about">About</a> ·
+    <a href="/privacy">Privacy Policy</a> ·
+    <a href="/terms">Terms of Use</a> ·
+    <a href="/contact">Contact</a>
   </footer>
 </body>
 
