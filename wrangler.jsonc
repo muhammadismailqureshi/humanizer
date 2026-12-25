@@ -9,11 +9,8 @@
 	"ai": {
 		"binding": "AI"
 	},
-	"kv_namespaces": [
-		{
-			"binding": "RATE_LIMIT",
-			"id": "c6f00cc7beef44f4aa0ecdd54407bc20",
-			"remote": true
-		}
-	]
+	"durable_objects": {
+		"bindings": [{ "name": "RATE_LIMITER", "class_name": "RateLimiter" }]
+	},
+	"migrations": [{ "tag": "v1", "new_sqlite_classes": ["RateLimiter"] }]
 }

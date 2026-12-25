@@ -13,7 +13,7 @@
 </head>
 <body>
   <h1>Privacy Policy</h1>
-  <p><strong>Last updated:</strong> December 20, 2026</p>
+  <p><strong>Last updated:</strong> December 25, 2026</p>
 
   <p>Almayas Humanizer (“we”, “us”, “our”) operates <a href="https://humanizer.almayas.com.pk">humanizer.almayas.com.pk</a>. This policy explains what information is collected when you use the tool and how it is handled.</p>
 
@@ -21,7 +21,7 @@
   <p>When you use the humanizer, the text you paste is sent to our backend running on Cloudflare Workers and processed using Cloudflare Workers AI to generate a rewritten version. We do not permanently store your submitted text or the generated output on our servers. Processing is subject to Cloudflare’s infrastructure and data-processing terms.</p>
 
   <h2>2. Technical data and rate limiting</h2>
-  <p>To prevent abuse and protect free usage limits, we temporarily store your IP address (provided via Cloudflare’s <code>CF-Connecting-IP</code> header) together with request counts in Cloudflare KV. These counters expire automatically (within 1 minute for burst limits and 24 hours for daily limits) and are not used for advertising profiles.</p>
+  <p>To prevent abuse and protect free usage limits, we temporarily store your IP address (provided via Cloudflare’s <code>CF-Connecting-IP</code> header) together with request counts in Cloudflare Durable Objects. These counters expire automatically (at the end of each UTC day) and are not used for advertising profiles.</p>
   <p>Cloudflare may also collect standard technical logs (such as request timestamps, browser metadata, and error logs) for security, reliability, and observability.</p>
 
   <h2>3. Cookies and advertising (Google AdSense)</h2>

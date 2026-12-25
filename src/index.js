@@ -1,5 +1,39 @@
+import { DurableObject } from "cloudflare:workers";
+
 const EXTRACT_MODEL = "@cf/meta/llama-3.1-8b-instruct-fast";
 const WRITE_MODEL   = "@cf/meta/llama-3.3-70b-instruct-fp8-fast";
+
+const MIN_LIMIT = 10;
+const DAY_LIMIT = 40;
+const MAX_CHARS = 3000;
+
+// One instance per IP. Durable Object storage keeps the read-then-write atomic.
+export class RateLimiter extends DurableObject {
+  async check() {
+    const now = Date.now();
+    const minute = Math.floor(now / 60000);
+    const day = Math.floor(now / 86400000);
+    const saved = (await this.ctx.storage.get("counts")) || {};
+    const minCount = saved.minute === minute ? saved.minCount : 0;
+    const dayCount = saved.day === day ? saved.dayCount : 0;
+
+    if (dayCount >= DAY_LIMIT) {
+      return { ok: false, retryAfter: Math.ceil(((day + 1) * 86400000 - now) / 1000) };
+    }
+    if (minCount >= MIN_LIMIT) {
+      return { ok: false, retryAfter: Math.ceil(((minute + 1) * 60000 - now) / 1000) };
+    }
+
+    await this.ctx.storage.put("counts", { minute, day, minCount: minCount + 1, dayCount: dayCount + 1 });
+    await this.ctx.storage.setAlarm((day + 1) * 86400000);
+    return { ok: true };
+  }
+
+  // Deletes the counters at the end of the UTC day.
+  async alarm() {
+    await this.ctx.storage.deleteAll();
+  }
+}
 
 export default {
   async fetch(request, env) {
@@ -8,33 +42,18 @@ export default {
     if (url.pathname === "/api/humanize" && request.method === "POST") {
       // --- Rate limiting ---
       const ip = request.headers.get("CF-Connecting-IP") || "unknown";
-      const now = Date.now();
-      const minuteKey = `rl:min:${ip}:${Math.floor(now / 60000)}`;
-      const dayKey = `rl:day:${ip}:${new Date().toISOString().slice(0, 10)}`;
-
-      const [minCountStr, dayCountStr] = await Promise.all([
-        env.RATE_LIMIT.get(minuteKey),
-        env.RATE_LIMIT.get(dayKey),
-      ]);
-
-      const minCount = Number(minCountStr || 0);
-      const dayCount = Number(dayCountStr || 0);
-
-      const MIN_LIMIT = 10;
-      const DAY_LIMIT = 40;
-
-      if (minCount >= MIN_LIMIT || dayCount >= DAY_LIMIT) {
-        const retryAfter = minCount >= MIN_LIMIT ? 60 : 86400;
-        return Response.json(
-          { error: "Rate limit exceeded. Try again later." },
-          { status: 429, headers: { "Retry-After": String(retryAfter) } }
-        );
+      try {
+        const limiter = env.RATE_LIMITER.get(env.RATE_LIMITER.idFromName(ip));
+        const { ok, retryAfter } = await limiter.check();
+        if (!ok) {
+          return Response.json(
+            { error: "Rate limit exceeded. Try again later." },
+            { status: 429, headers: { "Retry-After": String(retryAfter) } }
+          );
+        }
+      } catch {
+        return Response.json({ error: "Service busy. Try again shortly." }, { status: 503 });
       }
-
-      await Promise.all([
-        env.RATE_LIMIT.put(minuteKey, String(minCount + 1), { expirationTtl: 60 }),
-        env.RATE_LIMIT.put(dayKey, String(dayCount + 1), { expirationTtl: 86400 }),
-      ]);
 
       let text;
       try {
@@ -43,7 +62,14 @@ export default {
         return Response.json({ error: "Invalid JSON body." }, { status: 400 });
       }
 
-      const cleanText = (text || "").trim();
+      if (typeof text !== "string") {
+        return Response.json({ error: "\"text\" must be a string." }, { status: 400 });
+      }
+
+      const cleanText = text.trim();
+      if (cleanText.length > MAX_CHARS) {
+        return Response.json({ error: `Text must be ${MAX_CHARS} characters or fewer.` }, { status: 413 });
+      }
       if (cleanText.length < 20) {
         return Response.json({ error: "Please provide at least 20 characters." }, { status: 400 });
       }
@@ -69,7 +95,7 @@ ${cleanText}
 
         const extracted = await env.AI.run(EXTRACT_MODEL, {
           messages: [{ role: "user", content: extractPrompt }],
-          max_tokens: Math.min(Math.max(Math.ceil(maxTokens * 0.55), 70), 500),
+          max_tokens: Math.min(Math.max(Math.ceil(wordCount * 2), 200), 1024),
           temperature: 0.2,
         });
 
@@ -136,10 +162,10 @@ ${notes}
           .replace(/\*(.*?)\*/g, "$1")
           .replace(/^\s*[-*•]\s+/gm, "")
           .replace(/\s*\[\d+\]/g, "")
-          .replace(/\b(is a branch of science that explains|a fundamental concept in|including phenomena such as|In this context,?|This understanding(?: of [^.,]+)?|has led to the development of|in innovative ways|plays? a crucial role(?: in)?|At its core,?|It is fundamental(?: that)?)\s*/gi, "")
           .replace(/\bdelve[sd]?\b/gi, "look")
           .replace(/^["']|["']$/g, "")
-          .replace(/\s{2,}/g, " ")
+          .replace(/[ \t]{2,}/g, " ")
+          .replace(/\n{3,}/g, "\n\n")
           .trim();
 
         if (humanized) {
