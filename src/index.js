@@ -116,12 +116,12 @@ ${cleanText}
 REGISTER & STRUCTURE:
 - Keep the original register (technical/scientific stays accurate, but NOT encyclopedic or textbook-like).
 - Split into 2 short paragraphs if the content has more than one distinct idea.
-- Break the standard "definition → example → conclusion" template: lead with a concrete effect or phenomenon, weave the definition in mid-paragraph, and end on a specific detail rather than a broad wrap-up.
 
-SENTENCE RHYTHM (strict):
-1. Every paragraph must contain at least one short, meaningful sentence of 5–9 words (e.g., "That changes how we measure things.") next to longer sentences of 18–26 words. Do not write filler fragments.
-2. Vary sentence openings structurally: start some with a subject, some with a condition or contrast ("At tiny scales...", "Unlike everyday objects...", "But measurement..."), and never repeat an opening pattern in consecutive sentences.
-3. Avoid making all sentences grammatically parallel or equally long.
+STYLE:
+- Explain it the way a good teacher would to one student.
+- State each point directly. Skip introductory or summarizing sentences that add no information.
+- Let sentence length follow the idea. Don't force short sentences or unusual openings.
+- Use an example only if the notes contain one. Don't invent comparisons.
 
 ANTI-REPETITION:
 - Do not reuse the most frequent keyword from the notes in every sentence. Use pronouns ("it", "they", "these effects") or restructured subjects instead.
