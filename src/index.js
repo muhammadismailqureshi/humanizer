@@ -155,18 +155,18 @@ ${notes}
         ).toString();
 
         humanized = humanized
-          .replace(/^\s*(REWRITTEN TEXT|HUMANIZED TEXT|OUTPUT|HERE IS[^:]*|FINAL[^:]*)\s*:\s*/i, "")
-          .replace(/^#{1,6}\s+/gm, "")
-          .replace(/\*\*(.*?)\*\*/g, "$1")
-          .replace(/__(.*?)__/g, "$1")
-          .replace(/\*(.*?)\*/g, "$1")
-          .replace(/^\s*[-*•]\s+/gm, "")
-          .replace(/\s*\[\d+\]/g, "")
+          .replace(/^\s*(?:here(?: is|'s) (?:the |your )?(?:rewritten|humanized|revised) (?:text|version|prose)|rewritten text|humanized text|output)\s*:\s*/i, "")
+          .replace(/^#{1,6}[ \t]+/gm, "")
+          .replace(/(^|\s)\*\*(?=\S)(.*?\S)\*\*(?=$|[\s.,;:!?])/gm, "$1$2")
+          .replace(/^[ \t]*[-*•][ \t]+/gm, "")
+          .replace(/[ \t]+\[[1-9]\d*\](?=[.,;:!?]|\s|$)/g, "")
           .replace(/\bdelve[sd]?\b/gi, "look")
-          .replace(/^["']|["']$/g, "")
           .replace(/[ \t]{2,}/g, " ")
           .replace(/\n{3,}/g, "\n\n")
           .trim();
+
+        // Remove quotes only when one pair wraps the whole output.
+        humanized = humanized.replace(/^"([^"]*)"$/, "$1").trim();
 
         if (humanized) {
           humanized = humanized.charAt(0).toUpperCase() + humanized.slice(1);
@@ -178,7 +178,8 @@ ${notes}
 
         return Response.json({ humanized });
       } catch (err) {
-        return Response.json({ error: "AI request failed: " + err.message }, { status: 502 });
+        console.error("AI request failed:", err);
+        return Response.json({ error: "AI request failed. Please try again." }, { status: 502 });
       }
     }
 
